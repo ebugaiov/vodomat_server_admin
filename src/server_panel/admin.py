@@ -38,7 +38,7 @@ class RouteAdmin(admin.ModelAdmin):
 
 @admin.register(City)
 class CityAdmin(admin.ModelAdmin):
-    pass
+    list_filter = ("price_type",)
 
 
 @admin.register(Street)

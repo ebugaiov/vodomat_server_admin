@@ -45,8 +45,9 @@ class Route(models.Model):
 
 class City(models.Model):
     PRICE_TYPE = (
-        (0, 'Main'),
-        (1, 'Other')
+        (0, 'City'),
+        (1, 'Nearby'),
+        (2, 'Region'),
     )
     city = models.CharField(max_length=32, unique=True)
     price_type = models.IntegerField(choices=PRICE_TYPE, blank=True, null=True, default=0)
