@@ -22,7 +22,7 @@ class User(models.Model):
     class Meta:
         managed = False
         db_table = 'user'
-        ordering = ['username']
+        ordering = ('username',)
 
     def __str__(self):
         return self.username
@@ -37,7 +37,7 @@ class Route(models.Model):
     class Meta:
         managed = False
         db_table = 'route'
-        ordering = ['name']
+        ordering = ('name',)
 
     def __str__(self):
         return f'{self.car_number} ({self.name})'
@@ -55,7 +55,7 @@ class City(models.Model):
     class Meta:
         managed = False
         db_table = 'city'
-        ordering = ['city']
+        ordering = ('city',)
         verbose_name_plural = 'cities'
 
     def __str__(self):
@@ -69,7 +69,7 @@ class Street(models.Model):
     class Meta:
         managed = False
         db_table = 'street'
-        ordering = ['street']
+        ordering = ('street',)
 
     def __str__(self):
         return f'{self.street}' + (f' ({self.city})' if self.city.city != 'Харків м.' else '')
@@ -136,14 +136,17 @@ class Avtomat(models.Model):
     class Meta:
         managed = False
         db_table = 'avtomat'
-        ordering = ['avtomat_number']
+        ordering = ('avtomat_number',)
 
     def __str__(self):
         return f'New {self.avtomat_number}' if self.house is None else f'Avtomat {self.avtomat_number}'
 
 
 class Statistic(models.Model):
-    avtomat = models.ForeignKey(Avtomat, to_field='avtomat_number', db_column='avtomat_number', on_delete=models.DO_NOTHING)
+    avtomat = models.ForeignKey(Avtomat,
+        to_field='avtomat_number', 
+        db_column='avtomat_number',
+        on_delete=models.DO_NOTHING)
 
     class Meta:
         managed = False

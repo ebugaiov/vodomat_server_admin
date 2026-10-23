@@ -2,13 +2,18 @@ import csv
 import io
 
 from django.contrib import admin
-from django.utils.html import format_html
 from django.db.models import Q
-from .models import User, Route, City, Street, Avtomat, Setting
-from .forms import AvtomatAdminForm, UserAdminForm
-from .avtomat_actions import set_max_sum, set_price, set_price_for_app, disable_online_pay
+from django.utils.html import format_html
 
 from .admin_filters import RoutesListFilter
+from .avtomat_actions import (
+    disable_online_pay,
+    set_max_sum,
+    set_price,
+    set_price_for_app,
+)
+from .forms import AvtomatAdminForm, UserAdminForm
+from .models import Avtomat, City, Route, Setting, Street, User
 
 
 @admin.register(User)
@@ -46,21 +51,30 @@ class StreetAdmin(admin.ModelAdmin):
     list_display = ('street', 'city')
     search_fields = ('street', )
 
-    list_select_related = ['city', ]
+    list_select_related = ('city',)
 
 
 @admin.register(Avtomat)
 class AvtomatAdmin(admin.ModelAdmin):
-    actions = [set_price, set_price_for_app, set_max_sum, disable_online_pay, admin.actions.delete_selected]
+    actions = (set_price,
+        set_price_for_app,
+        set_max_sum,
+        disable_online_pay,
+        "delete_selected",)
     form = AvtomatAdminForm
     list_display = ('number', 'address', 'route', 'state', 'show_on_map', 'create_qr')
     search_fields = ('street__street', 'avtomat_number', 'rro_id')
     autocomplete_fields = ('street', )
-    list_filter = ('state', 'size', 'price_for_app', 'street__city__price_type', RoutesListFilter, 'street__city')
+    list_filter = ('state',
+        'size',
+        'price_for_app',
+        'street__city__price_type',
+        RoutesListFilter,
+        'street__city')
     save_as = True  # Create new Avtomat from existing
     list_per_page = 100
 
-    list_select_related = ['street', 'street__city', 'route']
+    list_select_related = ('street', 'street__city', 'route')
 
     @admin.display(description='')
     def price_type(self, obj):
@@ -78,7 +92,9 @@ class AvtomatAdmin(admin.ModelAdmin):
     def show_on_map(self, obj):
         href = f'https://www.google.com/maps/search/?api=1&query={obj.latitude},{obj.longitude}'
         return '' if obj.latitude is None else format_html(f"<a target='_blank' rel='noopener noreferrer'"
-                                                           f"href={href}><i class='fas fa-map-marked-alt'></i></a>")
+                                                           f"href={href}>"
+                                                           f"<i class='fas fa-map-marked-alt'>"
+                                                           f"</i></a>")
 
     @admin.display(description='')
     def create_qr(self, obj):
@@ -100,7 +116,13 @@ class AvtomatAdmin(admin.ModelAdmin):
             'fields': ('street', 'house', 'latitude', 'longitude')
         }),
         ('Application', {
-            'fields': ('visible_in_app', 'price_for_app', 'search_radius', 'payment_app_url', 'payment_gateway_name')
+            'fields': (
+                'visible_in_app',
+                'price_for_app',
+                'search_radius',
+                'payment_app_url',
+                'payment_gateway_name',
+            )
         })
     )
 

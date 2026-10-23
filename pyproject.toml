@@ -14,3 +14,8 @@ dependencies = [
     "redis>=5.2.1",
     "requests>=2.32.3",
 ]
+
+[dependency-groups]
+dev = [
+    "django-stubs>=6.0.9",
+]
