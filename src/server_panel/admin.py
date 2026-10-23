@@ -2,6 +2,7 @@ import csv
 import io
 
 from django.contrib import admin
+from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Q
 from django.utils.html import format_html
 
@@ -133,22 +134,23 @@ class AvtomatAdmin(admin.ModelAdmin):
         return fieldsets
 
     def changelist_view(self, request, extra_context=None):
-        if request.method == 'POST' and 'csv_file' in request.FILES:
-            csv_file = request.FILES['csv_file']
+        if request.method == 'POST':
+            csv_file = request.FILES.get('csv_file')
 
             # Read CSV and extract machine identifiers
-            decoded_file = csv_file.read().decode('utf-8')
-            io_string = io.StringIO(decoded_file)
-            reader = csv.reader(io_string)
+            if isinstance(csv_file, UploadedFile):
+                decoded_file = csv_file.read().decode('utf-8')
+                io_string = io.StringIO(decoded_file)
+                reader = csv.reader(io_string)
 
-            # Skip header if present
-            # next(reader, None)
-
-            # Extract identifiers (adjust based on your CSV format)
-            machine_ids = [row[0] for row in reader if row]
-
-            # Store in session for filtering
-            request.session['machine_filter_ids'] = machine_ids
+                # Skip header if present
+                # next(reader, None)
+    
+                # Extract identifiers (adjust based on your CSV format)
+                machine_ids = [row[0] for row in reader if row]
+    
+                # Store in session for filtering
+                request.session['machine_filter_ids'] = machine_ids
 
         # Clear filter if requested
         if request.GET.get('clear_csv_filter'):
