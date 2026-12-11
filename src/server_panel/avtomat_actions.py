@@ -6,7 +6,7 @@ from django.core.cache import cache
 from django.contrib.admin.models import LogEntry, CHANGE
 from django.contrib.contenttypes.models import ContentType
 from django.utils.encoding import force_str
-from .models import Setting
+from .models import Avtomat, Setting
 
 # Utility Functions
 
@@ -54,19 +54,23 @@ def get_setting_value(setting_name: str) -> Optional[int]:
     except Setting.DoesNotExist:
         return None
 
+
+def build_max_sum_parameter(max_sum_value: int) -> str:
+    """Build the 055be4 parameter payload for a max sum value."""
+    max_sum_hex = f'{max_sum_value:04x}'
+    return f'055be400{max_sum_hex[2:]}{max_sum_hex[:2]}'
+
 # Admin Actions
 
 @admin.action(description='Set Max Sum')
 def set_max_sum(modeladmin, request, queryset):
-    command = '055be4'
     max_sum_value = get_setting_value('avtomat_max_sum')
 
     if max_sum_value is None:
         messages.warning(request, 'You have to set "avtomat_max_sum" in the settings table.')
         return
 
-    max_sum_hex = f"{max_sum_value:04x}"
-    parameter = f'{command}00{max_sum_hex[2:]}{max_sum_hex[:2]}'
+    parameter = build_max_sum_parameter(max_sum_value)
     busy_avtomats = []
 
     for item in queryset:
@@ -75,11 +79,11 @@ def set_max_sum(modeladmin, request, queryset):
             busy_avtomats.append(busy_avtomat_number)
         else:
             if max_sum_value == 0:
-                item.state = 4
+                item.state = Avtomat.State.LIMIT
                 item.price_for_app = None
                 item.visible_in_app = False
-            elif max_sum_value > 0 and item.state == 4:
-                item.state = 1
+            elif max_sum_value > 0 and item.state == Avtomat.State.LIMIT:
+                item.state = Avtomat.State.NORMAL
                 item.price_for_app = get_setting_value("avtomat_price_for_app")
                 item.visible_in_app = True
             item.save()
@@ -90,6 +94,28 @@ def set_max_sum(modeladmin, request, queryset):
         messages.warning(request, f"Avtomat(s) busy: {busy_list}")
     else:
         messages.info(request, 'The maximum sum for selected avtomats was set.')
+
+
+@admin.action(description='Set Limit State')
+def set_limit_state(modeladmin, request, queryset):
+    parameter = build_max_sum_parameter(0)
+    busy_avtomats = []
+
+    for item in queryset:
+        busy_avtomat_number = set_param_for_avtomat(item.avtomat_number, parameter)
+        if busy_avtomat_number:
+            busy_avtomats.append(busy_avtomat_number)
+        else:
+            item.state = Avtomat.State.LIMIT
+            item.visible_in_app = False
+            item.save()
+            log_change(request, item, 'Changed state to Limit')
+
+    if busy_avtomats:
+        busy_list = ', '.join(str(avtomat) for avtomat in busy_avtomats)
+        messages.warning(request, f"Avtomat(s) busy: {busy_list}")
+    else:
+        messages.info(request, 'Selected avtomats were set to Limit state.')
 
 
 @admin.action(description='Set Price')

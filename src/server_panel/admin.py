@@ -9,6 +9,7 @@ from django.utils.html import format_html
 from .admin_filters import RoutesListFilter
 from .avtomat_actions import (
     disable_online_pay,
+    set_limit_state,
     set_max_sum,
     set_price,
     set_price_for_app,
@@ -60,6 +61,7 @@ class AvtomatAdmin(admin.ModelAdmin):
     actions = (set_price,
         set_price_for_app,
         set_max_sum,
+        set_limit_state,
         disable_online_pay,
         "delete_selected",)
     form = AvtomatAdminForm

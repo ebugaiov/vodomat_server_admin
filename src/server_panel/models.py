@@ -85,13 +85,13 @@ class Avtomat(models.Model):
         (0, 'No'),
         (1, 'Yes')
     )
-    STATE = (
-        (0, 'Undefined'),
-        (1, 'Normal'),
-        (2, 'No Volt'),
-        (3, 'Crashed'),
-        (4, 'Limit'),
-    )
+    class State(models.IntegerChoices):
+        UNDEFINED = 0, 'Undefined'
+        NORMAL = 1, 'Normal'
+        NO_VOLT = 2, 'No Volt'
+        CRASHED = 3, 'Crashed'
+        LIMIT = 4, 'Limit'
+
     PAYMENT_GATEWAY_NAME = (
         ('portmone', 'Portmone'),
         ('monobank', 'Monobank')
@@ -123,7 +123,8 @@ class Avtomat(models.Model):
         choices=SIZE, blank=True, null=True, default=470)
     competitors = models.IntegerField(
         choices=COMPETITORS, blank=True, null=True, default=0)
-    state = models.IntegerField(choices=STATE, blank=True, null=True, default=0)
+    state = models.IntegerField(
+        choices=State.choices, blank=True, null=True, default=State.UNDEFINED)
     route = models.ForeignKey(
         'Route', models.DO_NOTHING, blank=True, null=True)
     street = models.ForeignKey(
@@ -144,7 +145,7 @@ class Avtomat(models.Model):
 
 class Statistic(models.Model):
     avtomat = models.ForeignKey(Avtomat,
-        to_field='avtomat_number', 
+        to_field='avtomat_number',
         db_column='avtomat_number',
         on_delete=models.DO_NOTHING)
 
