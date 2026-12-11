@@ -118,6 +118,34 @@ def set_limit_state(modeladmin, request, queryset):
         messages.info(request, 'Selected avtomats were set to Limit state.')
 
 
+@admin.action(description='Set Normal State')
+def set_normal_state(modeladmin, request, queryset):
+    max_sum_value = get_setting_value('avtomat_max_sum')
+
+    if max_sum_value is None or max_sum_value <= 0:
+        messages.warning(request, 'You have to set "avtomat_max_sum" greater than 0 in the settings table.')
+        return
+
+    parameter = build_max_sum_parameter(max_sum_value)
+    busy_avtomats = []
+
+    for item in queryset:
+        busy_avtomat_number = set_param_for_avtomat(item.avtomat_number, parameter)
+        if busy_avtomat_number:
+            busy_avtomats.append(busy_avtomat_number)
+        else:
+            item.state = Avtomat.State.NORMAL
+            item.visible_in_app = True
+            item.save()
+            log_change(request, item, f'Changed state to Normal (Max Sum {max_sum_value})')
+
+    if busy_avtomats:
+        busy_list = ', '.join(str(avtomat) for avtomat in busy_avtomats)
+        messages.warning(request, f"Avtomat(s) busy: {busy_list}")
+    else:
+        messages.info(request, 'Selected avtomats were set to Normal state.')
+
+
 @admin.action(description='Set Price')
 def set_price(modeladmin, request, queryset):
     price = get_setting_value('avtomat_price')

@@ -11,6 +11,7 @@ from .avtomat_actions import (
     disable_online_pay,
     set_limit_state,
     set_max_sum,
+    set_normal_state,
     set_price,
     set_price_for_app,
 )
@@ -62,6 +63,7 @@ class AvtomatAdmin(admin.ModelAdmin):
         set_price_for_app,
         set_max_sum,
         set_limit_state,
+        set_normal_state,
         disable_online_pay,
         "delete_selected",)
     form = AvtomatAdminForm
