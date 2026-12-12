@@ -4,6 +4,7 @@ import io
 from django.contrib import admin
 from django.core.files.uploadedfile import UploadedFile
 from django.db.models import Q
+from django.http import HttpResponseRedirect
 from django.utils.html import format_html
 
 from .admin_filters import RoutesListFilter
@@ -67,6 +68,7 @@ class AvtomatAdmin(admin.ModelAdmin):
         disable_online_pay,
         "delete_selected",)
     form = AvtomatAdminForm
+    change_form_template = 'admin/server_panel/avtomat/change_form.html'
     list_display = ('number', 'address', 'route', 'state', 'show_on_map', 'create_qr')
     search_fields = ('street__street', 'avtomat_number', 'rro_id')
     autocomplete_fields = ('street', )
@@ -136,6 +138,20 @@ class AvtomatAdmin(admin.ModelAdmin):
         if obj:
             return fieldsets[1:]
         return fieldsets
+
+    def changeform_view(self, request, object_id=None, form_url='', extra_context=None):
+        if request.method == 'POST' and object_id:
+            obj = self.get_object(request, object_id)
+            if obj and self.has_change_permission(request, obj):
+                for flag, action in (
+                    ('_set_max_sum', set_max_sum),
+                    ('_set_limit_state', set_limit_state),
+                    ('_set_normal_state', set_normal_state),
+                ):
+                    if flag in request.POST:
+                        action(self, request, self.model.objects.filter(pk=obj.pk))
+                        return HttpResponseRedirect(request.path)
+        return super().changeform_view(request, object_id, form_url, extra_context)
 
     def changelist_view(self, request, extra_context=None):
         if request.method == 'POST':

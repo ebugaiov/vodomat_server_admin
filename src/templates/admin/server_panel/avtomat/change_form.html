@@ -1,0 +1,12 @@
+{% extends "admin/change_form.html" %}
+
+{% block form_top %}
+  {{ block.super }}
+  {% if original %}
+  <div class="submit-row">
+    <input type="submit" name="_set_max_sum" value="Set Max Sum">
+    <input type="submit" name="_set_limit_state" value="Set Limit State">
+    <input type="submit" name="_set_normal_state" value="Set Normal State">
+  </div>
+  {% endif %}
+{% endblock %}
